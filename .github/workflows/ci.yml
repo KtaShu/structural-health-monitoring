@@ -28,7 +28,8 @@ jobs:
       - name: Core tests
         run: python -m unittest discover -s tests -v
       - name: Public benchmark tests
-        run: python -m unittest discover -s benchmarks/flood-shab/tests -v
+        working-directory: benchmarks/flood-shab
+        run: python -m unittest discover -s tests -v
       - name: Generate synthetic demo
         run: python -m shm.cli --bounds examples/illustrative_bounds.json --output outputs
       - name: Dashboard smoke test
