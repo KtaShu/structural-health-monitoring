@@ -4,6 +4,8 @@
 
 **An offline Python analytics lab for structural sensor data quality, monitoring analytics and time-series forecasting.** Version 0.1.0.
 
+**[Open interactive demo](https://ktashu.github.io/structural-health-monitoring/)** · [Download v0.1.0 source release](https://github.com/KtaShu/structural-health-monitoring/releases/tag/v0.1.0)
+
 ![Synthetic SHM example results](examples/example-results.png)
 
 This repository demonstrates an engineering workflow: explicit sensor metadata, ingestion and quality assessment, temperature/time compensation, leakage-aware forecasts, separate statistical and example-bound deviations, an interactive offline dashboard, and Excel/CSV export. It is a research and portfolio demonstration, not a validated structural monitoring system. No customer data or real engineering criteria are included.
