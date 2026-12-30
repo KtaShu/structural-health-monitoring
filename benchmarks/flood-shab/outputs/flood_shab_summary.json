@@ -1,0 +1,135 @@
+{
+  "source_doi": "10.5281/zenodo.20443860",
+  "input_md5": "34ff627723494abe2b224db433d6fa76",
+  "record_count": 718,
+  "column_count": 329,
+  "start": "2026-03-27T00:29:40",
+  "end": "2026-04-10T23:59:40",
+  "nominal_interval_minutes": 30,
+  "internal_missing_records_on_nominal_grid": [
+    "2026-03-27T11:29:40",
+    "2026-04-03T07:29:40"
+  ],
+  "non_nominal_intervals": [
+    {
+      "left": "2026-03-27T10:59:40",
+      "right": "2026-03-27T11:59:40",
+      "interval_min": 60.0
+    },
+    {
+      "left": "2026-04-03T06:59:40",
+      "right": "2026-04-03T07:59:40",
+      "interval_min": 60.0
+    }
+  ],
+  "overall": {
+    "freq_mode_01_Hz": {
+      "count": 660,
+      "missing": 58,
+      "coverage": 0.9192200557103064,
+      "median": 0.8568177176015805,
+      "min": 0.846572357555947,
+      "max": 0.868247084060973
+    },
+    "temp_air_C": {
+      "count": 658,
+      "missing": 60,
+      "coverage": 0.9164345403899722,
+      "median": 10.51,
+      "min": 3.23,
+      "max": 20.38
+    },
+    "water_level_proxy_m": {
+      "count": 271,
+      "missing": 447,
+      "coverage": 0.3774373259052925,
+      "median": 0.82,
+      "min": 0.55,
+      "max": 5.03
+    }
+  },
+  "periods": {
+    "pre": {
+      "records": 239,
+      "freq_mode_01_Hz": {
+        "count": 217,
+        "missing": 22,
+        "coverage": 0.9079497907949791,
+        "median": 0.857451511481599,
+        "min": 0.848585044526846,
+        "max": 0.867030462894197
+      },
+      "temp_air_C": {
+        "count": 217,
+        "missing": 22,
+        "coverage": 0.9079497907949791,
+        "median": 8.51,
+        "min": 3.23,
+        "max": 13.55
+      },
+      "water_level_proxy_m": {
+        "count": 217,
+        "missing": 22,
+        "coverage": 0.9079497907949791,
+        "median": 0.74,
+        "min": 0.55,
+        "max": 2.16
+      }
+    },
+    "event": {
+      "records": 143,
+      "freq_mode_01_Hz": {
+        "count": 133,
+        "missing": 10,
+        "coverage": 0.9300699300699301,
+        "median": 0.85688870323214,
+        "min": 0.849319022929733,
+        "max": 0.862760575561346
+      },
+      "temp_air_C": {
+        "count": 131,
+        "missing": 12,
+        "coverage": 0.916083916083916,
+        "median": 10.46,
+        "min": 7.9,
+        "max": 13.62
+      },
+      "water_level_proxy_m": {
+        "count": 54,
+        "missing": 89,
+        "coverage": 0.3776223776223776,
+        "median": 3.535,
+        "min": 2.24,
+        "max": 5.03
+      }
+    },
+    "post": {
+      "records": 336,
+      "freq_mode_01_Hz": {
+        "count": 310,
+        "missing": 26,
+        "coverage": 0.9226190476190477,
+        "median": 0.8559544430692034,
+        "min": 0.846572357555947,
+        "max": 0.868247084060973
+      },
+      "temp_air_C": {
+        "count": 310,
+        "missing": 26,
+        "coverage": 0.9226190476190477,
+        "median": 14.175,
+        "min": 5.83,
+        "max": 20.38
+      },
+      "water_level_proxy_m": {
+        "count": 0,
+        "missing": 336,
+        "coverage": 0.0,
+        "median": null,
+        "min": null,
+        "max": null
+      }
+    }
+  },
+  "interpretation": "Descriptive record-level feature comparison only. Missing water-level observations are not low-water conditions; the gauge is upstream. No raw acceleration time histories or verified damage labels are provided. Temperature and other environmental confounders preclude causal conclusions."
+}

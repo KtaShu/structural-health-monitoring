@@ -1,0 +1,154 @@
+{
+  "version": "0.1.0",
+  "source": "deterministic synthetic demo",
+  "synthetic": true,
+  "rows": 20160,
+  "test_start": "2026-01-12T04:48:00+00:00",
+  "horizon_minutes": 15,
+  "quality": {
+    "source_rows": 20158,
+    "invalid_timestamps": 0,
+    "off_grid_rows": 0,
+    "duplicate_rows_dropped": 1,
+    "sensor_quality": {
+      "tilt_mrad": {
+        "unit": "mrad",
+        "invalid_values": 0,
+        "negative_rms": 0,
+        "missing_values_in_source": 4,
+        "missing_on_grid": 7,
+        "gross_outliers": 0
+      },
+      "accel_rms_mm_s2": {
+        "unit": "mm/s²",
+        "invalid_values": 0,
+        "negative_rms": 1,
+        "missing_values_in_source": 0,
+        "missing_on_grid": 4,
+        "gross_outliers": 0
+      },
+      "strain_ue": {
+        "unit": "µε",
+        "invalid_values": 0,
+        "negative_rms": 0,
+        "missing_values_in_source": 0,
+        "missing_on_grid": 3,
+        "gross_outliers": 0
+      },
+      "temperature_c": {
+        "unit": "°C",
+        "invalid_values": 0,
+        "negative_rms": 0,
+        "missing_values_in_source": 0,
+        "missing_on_grid": 3,
+        "gross_outliers": 0
+      }
+    },
+    "missing_minutes": 3
+  },
+  "forecast": {
+    "tilt_mrad": {
+      "train_rows": 15919,
+      "test_rows": 4017,
+      "persistence": {
+        "MAE": 0.018899697137687677,
+        "RMSE": 0.036788297641937244
+      },
+      "ridge": {
+        "MAE": 0.012656529531842192,
+        "RMSE": 0.026099810252600986
+      }
+    },
+    "accel_rms_mm_s2": {
+      "train_rows": 15925,
+      "test_rows": 4017,
+      "persistence": {
+        "MAE": 0.4979421465310853,
+        "RMSE": 1.0075457892911859
+      },
+      "ridge": {
+        "MAE": 0.33111748477288205,
+        "RMSE": 0.716099851918984
+      }
+    },
+    "strain_ue": {
+      "train_rows": 15987,
+      "test_rows": 4017,
+      "persistence": {
+        "MAE": 2.1145438154889415,
+        "RMSE": 4.535994790160831
+      },
+      "ridge": {
+        "MAE": 1.4169534279343008,
+        "RMSE": 3.191327699841813
+      }
+    }
+  },
+  "statistical": {
+    "tilt_mrad": {
+      "calibration_quantile": 0.995,
+      "statistical_score_limit": 0.036798794976723344,
+      "evaluated_rows": 4032,
+      "flags": 40,
+      "true_positives": 24,
+      "false_positives": 16,
+      "false_negatives": 0,
+      "precision": 0.6,
+      "recall": 1.0
+    },
+    "accel_rms_mm_s2": {
+      "calibration_quantile": 0.995,
+      "statistical_score_limit": 1.0068612368860899,
+      "evaluated_rows": 4032,
+      "flags": 46,
+      "true_positives": 24,
+      "false_positives": 22,
+      "false_negatives": 0,
+      "precision": 0.5217391304347826,
+      "recall": 1.0
+    },
+    "strain_ue": {
+      "calibration_quantile": 0.995,
+      "statistical_score_limit": 3.7109908671518212,
+      "evaluated_rows": 4032,
+      "flags": 46,
+      "true_positives": 24,
+      "false_positives": 22,
+      "false_negatives": 0,
+      "precision": 0.5217391304347826,
+      "recall": 1.0
+    }
+  },
+  "example_bounds": {
+    "tilt_mrad": {
+      "configured": {
+        "unit": "mrad",
+        "lower": -0.22,
+        "upper": 0.22
+      },
+      "flags": 12,
+      "evaluated_rows": 20153
+    },
+    "accel_rms_mm_s2": {
+      "configured": {
+        "unit": "mm/s²",
+        "upper": 12
+      },
+      "flags": 24,
+      "evaluated_rows": 20156
+    },
+    "strain_ue": {
+      "configured": {
+        "unit": "µε",
+        "upper": 65
+      },
+      "flags": 24,
+      "evaluated_rows": 20157
+    }
+  },
+  "waveform_spectrum": {
+    "sample_rate_hz": 100,
+    "dominant_hz": 3.0,
+    "note": "Independent synthetic raw waveform, not minute RMS."
+  }
+}
