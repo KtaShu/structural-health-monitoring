@@ -1,0 +1,99 @@
+{
+  "source_doi": "10.5281/zenodo.20443860",
+  "input_md5": "34ff627723494abe2b224db433d6fa76",
+  "model": "OLS frequency_Hz = intercept + slope * air_temperature_C",
+  "validation": {
+    "split_policy": "First floor(0.7 * n) chronological pre-event records for fit; remainder for holdout. Complete pairs only, after split.",
+    "training_records": 167,
+    "train_first": "2026-03-27T00:29:40",
+    "train_last": "2026-03-30T11:59:40",
+    "holdout_first": "2026-03-30T12:29:40",
+    "holdout_last": "2026-03-31T23:59:40",
+    "training_model": {
+      "n": 149,
+      "slope_Hz_per_C": -0.0007102643119466133,
+      "intercept_Hz": 0.864603700515188,
+      "constant_Hz": 0.8585859503806609,
+      "temperature_min_C": 3.23,
+      "temperature_max_C": 13.55
+    },
+    "holdout": {
+      "records": 72,
+      "complete_pairs": 68,
+      "missing_pair_count": 4,
+      "out_of_temperature_range_pairs": 0,
+      "in_range_pairs": 68,
+      "in_range_record_coverage": 0.9444444444444444,
+      "temperature_median_C_in_range": 8.934999999999999,
+      "unadjusted_frequency_median_Hz_in_range": 0.8563750824832941,
+      "temperature_model_residual_median_mHz": -1.6797116307876725,
+      "temperature_model_residual_median_abs_mHz": 2.5766924481572806,
+      "constant_model_residual_median_mHz": -2.2108678973668527,
+      "temperature_model_rmse_mHz": 3.6516836930616257,
+      "constant_model_rmse_mHz": 4.003237427803699,
+      "relative_rmse_reduction": 0.08781735809633118
+    }
+  },
+  "full_pre_event_model": {
+    "n": 217,
+    "slope_Hz_per_C": -0.0007565529907070797,
+    "intercept_Hz": 0.8645250128763189,
+    "constant_Hz": 0.8579766806677214,
+    "temperature_min_C": 3.23,
+    "temperature_max_C": 13.55
+  },
+  "periods": {
+    "pre": {
+      "records": 239,
+      "complete_pairs": 217,
+      "missing_pair_count": 22,
+      "out_of_temperature_range_pairs": 0,
+      "in_range_pairs": 217,
+      "in_range_record_coverage": 0.9079497907949791,
+      "temperature_median_C_in_range": 8.51,
+      "unadjusted_frequency_median_Hz_in_range": 0.857451511481599,
+      "temperature_model_residual_median_mHz": 0.48929018393795154,
+      "temperature_model_residual_median_abs_mHz": 2.2103657988259418,
+      "constant_model_residual_median_mHz": -0.5251691861223318,
+      "temperature_model_rmse_mHz": 3.1318652923444636,
+      "constant_model_rmse_mHz": 3.7210803804332424
+    },
+    "event": {
+      "records": 143,
+      "complete_pairs": 131,
+      "missing_pair_count": 12,
+      "out_of_temperature_range_pairs": 2,
+      "in_range_pairs": 129,
+      "in_range_record_coverage": 0.9020979020979021,
+      "temperature_median_C_in_range": 10.45,
+      "unadjusted_frequency_median_Hz_in_range": 0.856917447194111,
+      "temperature_model_residual_median_mHz": 0.5288470741596774,
+      "temperature_model_residual_median_abs_mHz": 2.4899265414440874,
+      "constant_model_residual_median_mHz": -1.059233473610366,
+      "temperature_model_rmse_mHz": 2.9868402794973794,
+      "constant_model_rmse_mHz": 3.07528969339427
+    },
+    "post": {
+      "records": 336,
+      "complete_pairs": 310,
+      "missing_pair_count": 26,
+      "out_of_temperature_range_pairs": 161,
+      "in_range_pairs": 149,
+      "in_range_record_coverage": 0.44345238095238093,
+      "temperature_median_C_in_range": 9.61,
+      "unadjusted_frequency_median_Hz_in_range": 0.861093011891221,
+      "temperature_model_residual_median_mHz": 4.073443169731128,
+      "temperature_model_residual_median_abs_mHz": 4.21056320516533,
+      "constant_model_residual_median_mHz": 3.1163312234996354,
+      "temperature_model_rmse_mHz": 4.574592316524705,
+      "constant_model_rmse_mHz": 4.024072731195978
+    }
+  },
+  "limitations": [
+    "Pre-event fit is exploratory (not an established healthy-state reference).",
+    "Post-event and event comparisons use complete pairs inside pre-event temperature bounds only; no extrapolation.",
+    "Held-out pre-event rows are temporally adjacent, not independent; no inferential tests, causal or safety conclusions.",
+    "Air temperature alone is a proxy; weather, lagged thermal response, traffic and other confounders are unmodelled.",
+    "The upstream water gauge becomes unavailable during the event; missing readings do not establish low water."
+  ]
+}

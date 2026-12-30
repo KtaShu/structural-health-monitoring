@@ -37,3 +37,24 @@ Results demonstrate that an environmental series can lose coverage exactly when 
 Buka-Vaivade, K., Nicoletti, V., Quarchioni, S., & Gara, F. (2026). *FLOOD-SHAB: Cable-stayed bridge case-study SHM monitoring features dataset during the April 2026 hydrometric event* (Version 1) [Data set]. Zenodo. [DOI: 10.5281/zenodo.20443860](https://doi.org/10.5281/zenodo.20443860).
 
 Dataset: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Our analysis and graphic are derived from the dataset rather than original author graphics. See [release record and documentation](https://zenodo.org/records/20443860), [source data dictionary](https://zenodo.org/records/20443860/files/CableStayedBridge_SHM_features_data_dictionary.csv?download=1) and [source channel mapping](https://zenodo.org/records/20443860/files/CableStayedBridge_sensor_channel_mapping.csv?download=1).
+
+## Exploratory extension: temperature-adjusted baseline
+
+![Temperature-adjusted frequency baseline and residuals](outputs/flood_temperature_features.png)
+
+```sh
+python flood_temperature.py --input /path/to/CableStayedBridge_SHM_features_2026-03-27_2026-04-10.csv --output outputs
+python -m unittest discover -s tests -p "test_flood*.py" -v
+```
+
+The first 70% of chronological pre-event records are used to fit both a simple least-squares frequency/air-temperature relationship and a constant-mean reference. The remaining 30% is a temporal holdout; complete pairs are selected *after* splitting, and errors compare the same in-range observations. Only afterward is the exploratory relationship refitted on all pre-event pairs for event-window comparisons. No event/post observations are used for fitting. The feature is not a proven healthy-state baseline, and air temperature is an incomplete environmental proxy.
+
+**Measured holdout:** 149 fitting pairs / 68 holdout pairs (167/72 source records). Holdout RMSE with temperature = **3.652 mHz**, constant-mean RMSE = **4.003 mHz** (8.8% lower for this split). All-pre-event OLS slope = −0.7566 mHz/°C, calibrated at 3.23–13.55 °C from 217 pairs.
+
+| Source window | Complete pairs | Outside calibration range | In-range coverage (of all records) | Median adjusted residual, mHz | RMSE adjusted / constant, mHz |
+|---|---:|---:|---:|---:|---:|
+| Pre | 217 | 0 | 90.8% | +0.489 | 3.132 / 3.721 |
+| Event | 131 | 2 | 90.2% | +0.529 | 2.987 / 3.075 |
+| Post | 310 | 161 | 44.3% | +4.073 | 4.575 / 4.024 |
+
+No residual is computed for missing pairs or outside the observed calibration-temperature bounds. Post-event RMSE is actually **worse** than the constant reference, and only 149 of 336 records are in range. The apparent median residual shift on this restricted subset is an exploratory model diagnostic: the fitted relationship need not transfer across different weather, temperatures or operating conditions. Range overlap alone does not establish comparability; the temporal holdout is short and autocorrelated. These results do not support a damage claim, causal flood attribution, engineering alarm threshold, or conclusion about safety. Full aggregate results are written to [flood_temperature_summary.json](outputs/flood_temperature_summary.json).

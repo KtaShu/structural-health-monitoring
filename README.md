@@ -1,5 +1,7 @@
 # Structural Health Monitoring · Analytics Lab
 
+[![SHM validation](https://github.com/KtaShu/structural-health-monitoring/actions/workflows/ci.yml/badge.svg)](https://github.com/KtaShu/structural-health-monitoring/actions/workflows/ci.yml)
+
 **An offline Python analytics lab for structural sensor data quality, monitoring analytics and time-series forecasting.** Version 0.1.0.
 
 ![Synthetic SHM example results](examples/example-results.png)
@@ -87,10 +89,10 @@ See [example metrics JSON](examples/metrics.json). These outcomes illustrate the
 
 ![Real bridge benchmark: modal frequency, temperature and upstream water-level coverage](benchmarks/flood-shab/outputs/flood_shab_features.png)
 
-The benchmark documents two missing half-hour records and substantial gaps in upstream water-level measurements; measured variation is not a damage or safety assessment.
+The benchmark documents two missing half-hour records and substantial gaps in upstream water-level measurements. An exploratory pre-event temperature adjustment reduced holdout RMSE from 4.003 to 3.652 mHz (8.8%), but performed worse than a constant baseline after the event, with only 44.3% of post-event records inside the calibration range. These are model diagnostics, not a damage or safety assessment.
 
 ## Validation and limitations
 
-Nine core Python unit tests cover deterministic generation, quality checks, explicit units, CSV/XLSX adapters, time-causal features, split boundaries, training-only compensation, independent bounds and spectral safeguards. CLI was run in synthetic and both imported formats; the dashboard rendering and controls have a DOM/canvas mock smoke test (not full browser automation). The separate FLOOD-SHAB benchmark includes three additional unit tests and an original-file MD5 check.
+Nine core Python unit tests cover deterministic generation, quality checks, explicit units, CSV/XLSX adapters, time-causal features, split boundaries, training-only compensation, independent bounds and spectral safeguards. CLI was run in synthetic and both imported formats; the dashboard rendering and controls have a DOM/canvas mock smoke test (not full browser automation). The separate FLOOD-SHAB benchmark includes seven additional unit tests and an original-file MD5 check. GitHub Actions runs both Python suites, regenerates the synthetic dashboard and exercises its controls in the Node smoke test.
 
 This is an educational prototype, **not a safety-critical monitoring system, a structural assessment or an automated engineering decision system**. Real deployment requires calibrated instrumentation, approved thresholds and procedures, time synchronization, robust missing-data policies, site-specific model and independent field validation, alert governance, and engineering review. No private client data, credentials or production claims are included; the separately attributed published bridge benchmark is observational research data.
