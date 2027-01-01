@@ -2,13 +2,23 @@
 
 [![SHM validation](https://github.com/KtaShu/structural-health-monitoring/actions/workflows/ci.yml/badge.svg)](https://github.com/KtaShu/structural-health-monitoring/actions/workflows/ci.yml)
 
-**An offline Python analytics lab for structural sensor data quality, monitoring analytics and time-series forecasting.** Version 0.1.0.
+**[Open the interactive demo](https://ktashu.github.io/structural-health-monitoring/)** · [Release v0.3.0](https://github.com/KtaShu/structural-health-monitoring/releases/tag/v0.3.0) · [Run locally](#quick-start) · [Bridge benchmark](benchmarks/flood-shab/FLOOD_SHAB.md)
 
-**[Open interactive demo](https://ktashu.github.io/structural-health-monitoring/)** · [Download v0.1.0 source release](https://github.com/KtaShu/structural-health-monitoring/releases/tag/v0.1.0)
+Explore 14 days of minute readings from 24 simulated sensors in a six-storey building. Select a sensor to compare its readings with a 15-minute forecast, then replay a flagged interval to see how a sensor fault can distort the apparent shape of the building.
 
-![Synthetic SHM example results](examples/example-results.png)
+![Tower 06 with displacement contours, sensor markers and synchronized charts](docs/screenshots/tower.png)
 
-This repository demonstrates an engineering workflow: explicit sensor metadata, ingestion and quality assessment, temperature/time compensation, leakage-aware forecasts, separate statistical and example-bound deviations, an interactive offline dashboard, and Excel/CSV export. It is a research and portfolio demonstration, not a validated structural monitoring system. No customer data or real engineering criteria are included.
+### Try it in the browser
+
+1. Choose **Tilt replay** to jump to a simulated inclinometer fault. The dashed outline shows the reference geometry.
+2. Switch between **Ux**, **Uy** and **|Uxy|**. Change magnification to inspect the shape while the displacement scale stays in millimetres.
+3. Select a level and press **Isolate**. Use **Events**, **Forecast** and **Quality** below the charts to compare that level with the whole building.
+
+![Forecast errors for a selected storey](docs/screenshots/forecast.png)
+
+[Replay screenshot](docs/screenshots/replay.png) · [Mobile layout](docs/screenshots/mobile.png)
+
+**Data provenance.** Tower 06 uses synthetic measurements and illustrative bounds. The separate FLOOD-SHAB tab summarizes 718 published half-hour bridge observations. Neither view establishes structural safety.
 
 ## Quick start
 
@@ -23,9 +33,28 @@ python -m shm.cli --bounds examples/illustrative_bounds.json --output outputs
 python -m unittest discover -s tests -v
 ```
 
-Open **outputs/dashboard.html** locally in any modern browser. No server, internet access or API key required. Use selectors for channel, date-window length and compensated residuals, toggle flags, and hover over a reading. The dashboard includes forecast comparison and quality summaries. The dashboard is generated locally and is not committed as a multi-megabyte generated artifact. Node is optional for the dashboard smoke test:
+Open **outputs/dashboard.html** locally. The synthetic build shows the six-storey Tower 06 explorer. Use **Tilt replay** with the example bounds to inspect an injected fault, **Isolate** to inspect a single level, and **Glass · no map** to view the facade. The file works offline. The FLOOD-SHAB tab is a separate published snapshot with external links.
+
+### Data and architecture
+
+- The CLI generates six synthetic levels with consecutive seeds starting at `--seed`. Each uses the same duration, sampling grid, fault schedule and analysis functions. Noise differs between levels. The 24 channels are illustrative. Displacement uses accumulated synthetic X tilts and an additional simulated Y component. Neither the drawing nor the flags establish structural safety.
+- **outputs/signals.html**, CSV, Excel and JSON describe the original four channels (level 01), not an aggregate of the tower. With `--input`, **dashboard.html** is the four-channel report and no model is generated. Use separate output directories for different datasets. Reimporting the exported workbook reads the Measurements sheet. Ordinary XLSX files use their first sheet.
+- Without configured bounds, bound-based replay controls are disabled. Statistical flags remain separate. Quality totals above the model describe the shared time grid. Each channel has its own row below.
+- `shm/dashboard.py` embeds the template, CSS, ordered JavaScript files from `shm/web/` and generated data into a single file. The four-channel report uses `shm/dashboard.html`. There is no frontend build tool or network dependency at runtime.
+- Optional browser regression test with Playwright and Chromium installed: `node tests/browser.cjs outputs/dashboard.html outputs/signals.html` after the default 14-day example with bounds. Set `BROWSER_CHANNEL=msedge` to use Edge. Additional imported dashboard paths may follow. Set `SHM_SCREENSHOTS=1` to save screenshots in outputs/.
+
+### Reading the explorer
+
+The bottom panel switches between **Events**, **Forecast** and **Quality**. It follows the selected level unless you choose **All floors**. Click an event to inspect its channel and timestamp. Forecast metrics cover the chronological test set. Missing readings, invalid samples and flagged values can overlap.
+
+The map shows horizontal displacement in mm. Each 3.4 m storey contributes 3.4 times the tilt in mrad along each axis. The fixed-base view adds the contributions. Isolate uses only one storey relative to its base. The synthetic Y signal is periodic and follows the missing-data mask of X. Tilt predictions and flags use X only. The magnification slider affects the drawing, not the values. Missing tilt hides deformation. A simulated sensor fault can produce apparent movement.
+
+Sensor markers show the selected minute. An example-bound violation takes priority over a statistical flag. Reading only means a statistical score is unavailable. Playback slows at example bounds and gaps. Short statistical flags can pass between frames at high speed and remain marked on the timeline.
+
+Offline Node smoke tests:
 
 ```bash
+node tests/dashboard_test.cjs outputs/signals.html
 node tests/dashboard_test.cjs outputs/dashboard.html
 ```
 
@@ -60,7 +89,7 @@ Input units must be explicitly declared and match the schema; automatic unit con
 
 ## Example results · synthetic only
 
-Seed 42, 14 days, 3 missing minutes, 1 duplicate dropped, 1 negative RMS invalidated. 4,017 held-out forecasts per channel.
+Level 01, seed 42, 14 days, 3 missing minutes, 1 duplicate dropped, 1 negative RMS invalidated. 4,017 held-out forecasts per channel.
 
 | Channel | Unit | Persistence MAE | Ridge MAE | Persistence RMSE | Ridge RMSE |
 |---|---|---:|---:|---:|---:|
@@ -79,6 +108,7 @@ See [example metrics JSON](examples/metrics.json). These outcomes illustrate the
 ## Outputs
 
 - `dashboard.html` — standalone interactive dashboard (complete data embedded, no network calls).
+- `signals.html` — four-channel report for level 01 in synthetic mode.
 - `monitoring.csv` — minute grid, readings, residuals, statistical and example-bound flags.
 - `*_forecast.csv` — actual, persistence and Ridge by target timestamp.
 - `monitoring_report.xlsx` — quality, forecast metrics, flag summaries, example bounds and measurements.
@@ -95,6 +125,6 @@ The benchmark documents two missing half-hour records and substantial gaps in up
 
 ## Validation and limitations
 
-Nine core Python unit tests cover deterministic generation, quality checks, explicit units, CSV/XLSX adapters, time-causal features, split boundaries, training-only compensation, independent bounds and spectral safeguards. CLI was run in synthetic and both imported formats; the dashboard rendering and controls have a DOM/canvas mock smoke test (not full browser automation). The separate FLOOD-SHAB benchmark includes seven additional unit tests and an original-file MD5 check. GitHub Actions runs both Python suites, regenerates the synthetic dashboard and exercises its controls in the Node smoke test.
+Core Python unit tests cover deterministic generation, quality checks, explicit units, CSV/XLSX adapters, time-causal features, split boundaries, training-only compensation, independent bounds and spectral safeguards. CLI was run in synthetic and both imported formats; Node checks both dashboard modes with a DOM/canvas mock. The optional Playwright suite checks the rendered interface at four viewport widths. The separate FLOOD-SHAB benchmark includes seven additional unit tests and an original-file MD5 check. GitHub Actions runs both Python suites, regenerates the synthetic dashboard and exercises its controls in the Node smoke test.
 
 This is an educational prototype, **not a safety-critical monitoring system, a structural assessment or an automated engineering decision system**. Real deployment requires calibrated instrumentation, approved thresholds and procedures, time synchronization, robust missing-data policies, site-specific model and independent field validation, alert governance, and engineering review. No private client data, credentials or production claims are included; the separately attributed published bridge benchmark is observational research data.

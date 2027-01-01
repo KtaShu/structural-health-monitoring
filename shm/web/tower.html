@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHM · Tower 06</title>
+<style>/*__CSS__*/</style></head><body>
+<header><div><svg viewBox="0 0 40 30"><path d="M0 16H9L14 4L21 27L27 10L31 16H40"/></svg>Structural Health Monitoring <em>ANALYTICS LAB &nbsp; / &nbsp; TOWER 06</em></div></header>
+<main><nav><button id="monitor" aria-selected="true">3D monitoring</button><button id="bench" aria-selected="false">FLOOD-SHAB · Open data</button><div id="cards"></div></nav>
+<section id="signals"><article id="transport">
+<div id="commands">
+<button id="play">▶ Play</button>
+<button id="back" aria-label="Previous minute">−1 m</button><button id="forward" aria-label="Next minute">+1 m</button>
+<select id="rate" aria-label="Playback speed"><option value="1">1 min/s</option><option value="10" selected>10 min/s</option><option value="60">1 h/s</option><option value="360">6 h/s</option></select>
+<select id="scope" aria-label="Playback range"><option value="archive">Full archive</option><option value="view">Chart window</option></select>
+<button id="tiltdemo">▶ Tilt replay</button><button id="demo">↻ Event replay</button>
+<span id="clock"></span>
+</div>
+<div id="rail"><canvas id="bands"></canvas><input type="range" id="scrub" min="0" step="1" aria-label="Archive minute UTC"></div>
+<div id="ends"><span id="from"></span><span id="hint">Slows at bounds &amp; gaps</span><span id="to"></span></div>
+</article>
+<div id="desk"><article id="building">
+<div class="tools"><b>Tower 06</b><button id="facade">Structure</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="explode" aria-pressed="false">Explode</button><button id="spin">Rotate</button><button id="home">Home</button></div>
+<div id="floors"><span>LEVEL</span></div><div id="motion"><label><input type="checkbox" checked id="deform">Deformation</label>
+<input id="gain" type="range" min="0" max="2000" step="50" value="1000" aria-label="Displacement magnification">
+<output id="factor" for="gain"></output>
+<label><input id="outline" type="checkbox" checked>Reference</label>
+<button id="side">X view</button><button id="ys">Y view</button></div>
+<div id="field"><select aria-label="Displacement map in millimetres" id="mapMode"><option value="norm">|Uxy| · mm</option><option value="x">Ux · mm</option><option value="y">Uy · mm</option><option value="off">Glass · no map</option></select>
+<div id="rampBox"><div id="ramp"></div><div id="ticks"></div></div></div>
+<div id="measure"><span id="shift"></span><strong id="validity"></strong></div>
+<div id="scene"><canvas id="model" tabindex="0" aria-label="Building model. Drag or use arrow keys to orbit."></canvas></div>
+<div id="timeline"><div id="moment"><span id="stamp"></span><button id="jump">Flagged minute</button><button id="gap">Data gap</button><button id="latest">Latest</button></div><div id="colors"></div></div>
+<div class="status"><span id="place"></span><span>Drag to orbit · Select a tag</span></div>
+</article>
+<article>
+<div class="controls"><div id="heading"></div><label>Channel <select id="sensor"></select></label><label>Window <select id="window"><option value="1440">Latest 24 h</option><option value="4032">Latest 2.8 d</option><option value="0">All observations</option><option value="custom" disabled>Selection</option></select></label><label>View <select id="mode"><option value="actual">Signal + forecasts</option><option value="residual">Temp. residual</option><option value="observed">Signal only</option></select></label><label><input id="flags" type="checkbox" checked> Show flags</label><button id="reset">Reset</button></div>
+<div class="legend" id="legend"></div>
+<canvas id="chart" tabindex="0" aria-label="Time series. Use arrow keys to inspect minutes."></canvas>
+<div id="companion"><select id="compareMode" aria-label="Secondary signal"><option value="y">Tilt Y</option><option value="temp">Temperature</option></select><div id="secondary"></div></div><canvas id="context"></canvas><div id="readout"></div><div id="help">Drag to zoom · Reset for 24 h</div></article></div>
+<article id="events">
+  <div class="evhead">
+    <div id="views" role="group" aria-label="Analysis view">
+      <button id="eventTab" aria-controls="eventView" aria-pressed="true">Events</button>
+      <button id="forecastTab" aria-controls="forecastView" aria-pressed="false">Forecast</button>
+      <button id="qualityTab" aria-controls="qualityView" aria-pressed="false">Quality</button>
+    </div>
+    <select id="levelScope" aria-label="Table coverage">
+      <option id="logfloor" value="level">L04</option>
+      <option value="all">All floors</option>
+    </select>
+    <div id="eventTools">
+      <select id="filter" aria-label="Event type"><option value="all">All flags</option><option value="stat">Statistical</option><option value="eng">Example bounds</option></select>
+      <span id="page"></span>
+      <button id="prev" aria-label="Previous events">←</button>
+      <button id="next" aria-label="Next events">→</button>
+    </div>
+    <span id="comparison" hidden></span>
+    <span id="qualityNote" hidden>Full record · counts may overlap</span>
+  </div>
+  <div id="eventView"><div id="list"></div></div>
+  <div id="forecastView" class="scroll" hidden><table id="forecast" aria-label="Forecast errors"></table></div>
+  <div id="qualityView" class="scroll" hidden><table id="quality" aria-label="Data quality"></table></div>
+</article>
+<footer>Synthetic demo · UTC · Illustrative limits only · No safety assessment</footer></section>
+<article id="study" hidden><h2>FLOOD-SHAB</h2>
+<p>Open field data · 718 observations · 30 min interval</p>
+<p>Frequency vs. air temperature · Linear regression fitted on the first 70% of pre-event records. The baseline predicts a constant frequency.</p>
+<div class="scroll"><table><tr><th>RMSE · mHz</th><th>Constant</th><th>Adjusted</th></tr><tr><td>Pre-event holdout</td><td>4.003</td><td>3.652</td></tr><tr><td>Post-event</td><td>4.024</td><td>4.575</td></tr></table></div>
+<p><b>8.8% lower error before the event.</b> After the event, the adjustment increased error. Only 149 of 336 post-event records qualified (44.3%). 26 were incomplete and 161 fell outside the training temperature range. No extrapolation.</p>
+<a href="https://doi.org/10.5281/zenodo.20443860">Dataset · Zenodo</a> · <a href="https://github.com/KtaShu/structural-health-monitoring/tree/main/benchmarks/flood-shab">Published benchmark snapshot &amp; method</a></article></main>
+<script>
+const data=/*__DATA__*/;
+/*__JS__*/
+</script></body></html>

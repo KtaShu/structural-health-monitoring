@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.3.0",
   "source": "deterministic synthetic demo",
   "synthetic": true,
   "rows": 20160,

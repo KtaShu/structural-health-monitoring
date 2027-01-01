@@ -1,38 +1,120 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHM · Monitoring Lab</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0f151d;color:#eaf0f6;font:15px system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:32px}header{border-bottom:1px solid #354455;padding-bottom:18px}h1{font-size:34px;margin:6px 0}h2{margin-top:28px;font-size:18px}small,.muted{color:#9cabbc}.tag{display:inline-block;color:#92ded3;background:#143b3b;border:1px solid #276966;padding:5px 9px;border-radius:4px;font-size:12px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:13px;margin:20px 0}.card{background:#1a2430;border:1px solid #344350;border-radius:9px;padding:15px}.value{font-size:26px;font-weight:700;margin-top:6px}.panel{background:#17212c;border:1px solid #344350;border-radius:9px;padding:18px;margin-top:16px}.controls{display:flex;align-items:center;gap:15px;flex-wrap:wrap}select,button{padding:7px 10px;color:#eaf0f6;background:#253646;border:1px solid #4e697d;border-radius:4px}canvas{width:100%;height:330px;display:block;margin-top:12px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px}.legend i{display:inline-block;width:10px;height:10px;margin-right:4px}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}td,th{padding:9px;border-bottom:1px solid #344350}footer{color:#aab9c8;font-size:12px;margin-top:22px}a{color:#73dcca}.scroll{overflow:auto}#readout{min-height:22px;color:#a5e8dd}.warning{font-size:12px;color:#ffc98e}
-</style></head><body><main><header><div class="tag">ENGINEERING ANALYTICS · v0.1</div><h1>Structural Health Monitoring</h1><div class="muted">Minute-resolution measurements · Forecasting · Quality review</div><p class="warning">Research demonstration only. Statistical flags and user-entered example bounds are not structural alarms or safety decisions.</p></header>
-<div class="cards" id="cards"></div><div class="panel"><div class="controls"><label>Sensor <select id="sensor"></select></label><label>Window <select id="window"><option value="1440">Latest 24 h</option><option value="4032">Latest 2.8 d</option><option value="0">All observations</option></select></label><label>Series <select id="mode"><option value="actual">Measurements + forecasts</option><option value="residual">Compensated residual</option></select></label><label><input id="flags" type="checkbox" checked> Overlay flags</label><button id="reset">Reset</button></div>
-<canvas id="chart" aria-label="Interactive time series"></canvas><div class="legend"><span><i style="background:#a9b9cb"></i>Observed / residual</span><span><i style="background:#74d9c5"></i>Ridge</span><span><i style="background:#8bbafa"></i>Persistence</span><span><i style="background:#ffae64"></i>Statistical</span><span><i style="background:#ee729c"></i>Example bound</span></div><p id="readout">Hover to inspect a reading.</p></div>
-<h2>Forecast comparison · held-out chronological data</h2><div class="panel scroll"><table id="forecast"></table></div><h2>Data quality and fault flags</h2><div class="panel scroll"><table id="quality"></table></div><footer>Generated offline by SHM Monitoring Lab. No network requests. Run the CLI to analyze another valid data file. See README for limitations.</footer></main>
+*{box-sizing:border-box}body{margin:0;background:#eef2f5;color:#162f44;font:14px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#10293e;color:white}main,header div{width:min(1240px,95%);margin:auto}
+header div,nav,.controls,.legend,#cards,summary{display:flex;align-items:center;gap:18px}
+header div{height:58px;font-size:17px;font-weight:600}svg{width:38px;stroke:#55dac7;fill:none;stroke-width:2}
+em{margin-left:auto;font:12px monospace;color:#b7cfde}button,select{font:inherit;color:inherit;background:white;border:1px solid #bbccd6;border-radius:4px;padding:6px 10px;cursor:pointer}
+nav button{padding:13px 2px;border:none;border-radius:0;background:none;border-bottom:3px solid transparent;font-weight:600}
+nav button[aria-selected=true]{border-color:#007c76;color:#006761}button:hover{background:#dfefef}
+article,details{background:white;border:1px solid #cedae2;border-radius:5px;margin-bottom:12px}
+#cards{padding:10px 18px;background:#f7fafb;flex-wrap:wrap;font-size:13px;color:#486277;border-bottom:1px solid #dae4eb}
+b{color:#132e44}#cards strong{color:#85520b;background:#fff0ce;padding:2px 7px;font-size:11px;letter-spacing:1px}
+.controls{padding:15px 18px;flex-wrap:wrap;gap:12px}label{display:flex;align-items:center;gap:7px;color:#496275;font-size:13px}
+select{font-weight:600;color:#183750}input{accent-color:#007c76}#reset{margin-left:auto}
+.legend{padding:0 18px 6px;flex-wrap:wrap;font-size:12px;gap:6px 18px}i{display:inline-block;width:16px;height:3px;margin:0 6px 3px 0}
+canvas{display:block;width:100%;height:clamp(275px,39vh,440px);touch-action:pan-y}
+#readout{padding:11px 18px;color:#17465b;background:#edf8f8;font:13px/1.6 Consolas,monospace}
+aside,footer{font-size:13px;color:#4c6577;margin:10px 0 16px}
+summary{cursor:pointer;font-weight:600;padding:12px 16px}summary:before{content:'+';color:#007c76}details[open] summary:before{content:'−'}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:13px}
+td,th{padding:9px 16px;border-top:1px solid #dde6ec}th{font-weight:600;background:#f3f7f9;color:#496175}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f6f9fb}
+#study{padding:20px}h2{margin:0}a{color:#006761}
+@media(max-width:760px){
+header div{height:48px;font-size:14px;gap:8px}em{display:none}svg{width:27px}nav{gap:12px;font-size:13px}
+#cards,.controls,.legend{padding:10px;gap:7px 12px;font-size:12px}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) 98px;padding-bottom:0}label{flex-wrap:wrap;gap:2px;min-width:0;font-size:12px}
+select{width:100%;padding:8px 2px}label:first-child{grid-column:1/-1}label:nth-child(4){grid-row:2;grid-column:2}#reset{grid-row:3;grid-column:2}label:nth-child(3){grid-column:1/2}canvas{height:280px}
+#readout,summary,#study{padding:10px;font-size:12px}td,th{padding:8px;font-size:12px}
+ #signals table,#signals tbody,#signals tr{display:block}
+#signals tr:first-child{display:none}
+#signals td{display:flex;justify-content:space-between;padding:5px 12px}
+#signals td:first-child{font-weight:600;background:#eaf0f4}
+#signals td:before{content:attr(data-key);color:#496175}
+#signals td:first-child:before{display:none}
+}
+</style></head><body>
+<header><div><svg viewBox="0 0 40 30"><path d="M0 16H9L14 4L21 27L27 10L31 16H40"/></svg>Structural Health Monitoring <em>ANALYTICS LAB &nbsp; / &nbsp; OFFLINE</em></div></header>
+<main><nav><button id="monitor" aria-selected="true">Signal explorer</button><button id="bench" aria-selected="false">FLOOD-SHAB · Open data</button></nav>
+<section id="signals"><article>
+<div  id="cards"></div><div class="controls"><label>Channel <select id="sensor"></select></label><label>Window <select id="window"><option value="1440">Latest 24 h</option><option value="4032">Latest 2.8 d</option><option value="0">All observations</option></select></label><label>View <select id="mode"><option value="actual">Signal + forecasts</option><option value="residual">Temp. residual</option><option value="observed">Signal only</option></select></label><label><input id="flags" type="checkbox" checked> Show flags</label><button id="reset">Reset</button></div>
+<div class="legend" id="legend"></div>
+<canvas id="chart" tabindex="0" aria-label="Time series. Use arrow keys to inspect minutes."></canvas>
+<div id="readout"></div></article>
+<aside>UTC · Tap or use arrow keys to inspect. Statistical flags refer to test residuals. Example bounds apply to measurements only. Research use only — no structural alarms or safety decisions.</aside>
+<details open><summary id="comparison"></summary><div class="scroll"><table id="forecast"></table></div></details>
+<details open><summary>Data quality &amp; flags · full record unless marked</summary><div class="scroll"><table id="quality"></table></div></details>
+<footer>Counts can overlap. Gross outliers are flagged separately. Gaps in the plotted series are left open.</footer></section>
+<article id="study" hidden><h2>FLOOD-SHAB</h2>
+<p>Open field data · 718 observations · 30 min interval</p>
+<p>Frequency vs. air temperature · Linear regression fitted on the first 70% of pre-event records. The baseline predicts a constant frequency.</p>
+<div class="scroll"><table><tr><th>RMSE · mHz</th><th>Constant</th><th>Adjusted</th></tr><tr><td>Pre-event holdout</td><td>4.003</td><td>3.652</td></tr><tr><td>Post-event</td><td>4.024</td><td>4.575</td></tr></table></div>
+<p><b>8.8% lower error before the event.</b> After the event, the adjustment increased error. Only 149 of 336 post-event records qualified (44.3%). 26 were incomplete and 161 fell outside the training temperature range. No extrapolation.</p>
+<a href="https://doi.org/10.5281/zenodo.20443860">Dataset · Zenodo</a> · <a href="https://github.com/KtaShu/structural-health-monitoring/tree/main/benchmarks/flood-shab">Published benchmark snapshot &amp; method</a></article></main>
 <script>
 const data=/*__DATA__*/;
 const $=id=>document.getElementById(id), names=Object.keys(data.channels), report=data.report;
 const fmt=x=>x==null?'—':Number(x).toPrecision(4);
-for(const n of names){let el=document.createElement('option');el.value=n;el.textContent=data.channels[n].display;$('sensor').appendChild(el)}
-$('cards').innerHTML=[['Minute grid',data.timestamps.length],['Sensor channels',names.length],['Missing minutes',report.quality.missing_minutes],['Duplicates removed',report.quality.duplicate_rows_dropped]].map(([k,v])=>'<div class="card"><small>'+k+'</small><div class="value">'+v+'</div></div>').join('');
+for(const n of names){let el=document.createElement('option');el.value=n;el.textContent=data.channels[n].display+' · '+data.channels[n].unit;$('sensor').appendChild(el)}
+$('cards').innerHTML='<strong>'+(report.synthetic?'SYNTHETIC DEMO':'IMPORTED DATA')+'</strong> <b>'+data.timestamps.length.toLocaleString('en-US')+' min</b> '+names.length+' channels <span>Missing minutes <b>'+report.quality.missing_minutes+'</b></span><span>Duplicates removed <b>'+report.quality.duplicate_rows_dropped+'</b></span>';
+$('comparison').textContent='Forecast errors · +'+report.horizon_minutes+' min · full test set';
+function switchPage(open){
+ $('signals').hidden=open;$('study').hidden=!open;
+ $('monitor').setAttribute('aria-selected',String(!open));$('bench').setAttribute('aria-selected',String(open));if(!open)draw()
+}
+$('monitor').onclick=()=>switchPage(false);$('bench').onclick=()=>switchPage(true);
 $('forecast').innerHTML='<tr><th>Channel</th><th>Test rows</th><th>Persistence MAE</th><th>Ridge MAE</th><th>Persistence RMSE</th><th>Ridge RMSE</th></tr>'+Object.entries(report.forecast).map(([n,m])=>'<tr><td>'+data.channels[n].display+' · '+data.channels[n].unit+'</td><td>'+m.test_rows+'</td><td>'+fmt(m.persistence.MAE)+'</td><td>'+fmt(m.ridge.MAE)+'</td><td>'+fmt(m.persistence.RMSE)+'</td><td>'+fmt(m.ridge.RMSE)+'</td></tr>').join('');
-$('quality').innerHTML='<tr><th>Channel</th><th>Missing on grid</th><th>Invalid / negative</th><th>Gross outliers*</th><th>Statistical flags (test)</th><th>Example bound flags (all)</th></tr>'+names.map(n=>{let q=report.quality.sensor_quality[n],m=report.statistical[n];return '<tr><td>'+data.channels[n].display+'</td><td>'+q.missing_on_grid+'</td><td>'+(q.invalid_values+q.negative_rms)+'</td><td>'+q.gross_outliers+'</td><td>'+(m?.flags??'—')+'</td><td>'+(report.example_bounds[n]?.flags??'not set')+'</td></tr>'}).join('');
+$('quality').innerHTML='<tr><th>Channel</th><th>Missing on grid</th><th>Invalid / negative</th><th>Gross outliers</th><th>Statistical flags (test)</th><th>Example bound flags (all)</th></tr>'+names.map(n=>{let q=report.quality.sensor_quality[n],m=report.statistical[n];return '<tr><td>'+data.channels[n].display+'</td><td>'+q.missing_on_grid+'</td><td>'+(q.invalid_values+q.negative_rms)+'</td><td>'+q.gross_outliers+'</td><td>'+(m?.flags??'—')+'</td><td>'+(report.example_bounds[n]?.flags??'not set')+'</td></tr>'}).join('');
+for(const id of ['quality','forecast']){
+ const rows=$(id).rows;
+ if(rows)for(const row of [...rows].slice(1))for(const cell of row.cells)cell.dataset.key=rows[0].cells[cell.cellIndex].textContent
+}
 const canvas=$('chart'), ctx=canvas.getContext('2d');let state;
-function draw(){
+function draw(cursor){
+ if($('signals').hidden)return;
+ const available=!!data.channels[$('sensor').value].residual.length;
+ if($('mode').options)$('mode').options[1].disabled=!available;
+ if(!available&&$('mode').value==='residual')$('mode').value='actual';
  const width=canvas.clientWidth||900,height=canvas.clientHeight||330, dpr=window.devicePixelRatio||1;canvas.width=width*dpr;canvas.height=height*dpr;ctx.scale(dpr,dpr);
  const c=data.channels[$('sensor').value],mode=$('mode').value, end=data.timestamps.length, start=Math.max(0,end-(+$('window').value||end)), s=mode==='residual'&&c.residual.length?c.residual:c.actual;
- const series=[[s,'#a9b9cb']];if(mode==='actual'){if(c.ridge.length)series.push([c.ridge,'#74d9c5']);if(c.persistence.length)series.push([c.persistence,'#8bbafa'])}
+ const raw=mode!=='residual', bounds=raw?report.example_bounds[$('sensor').value]?.configured:null;
+ const series=[[s,'#006e72',raw?'Observed':'Residual']];
+ if(mode==='actual'&&c.ridge.length)series.push([c.ridge,'#6450c8','Ridge'],[c.persistence,'#9baebe','Persistence']);
+ const marks=$('flags').checked?[[c.stat,'#c46a00','Statistical'],[raw?c.eng:[],'#be3159','Outside bounds']].filter(([v])=>v.length):[];
+ $('legend').innerHTML=[...series,...marks].map(([v,color,label])=>'<span><i style="background:'+color+'"></i>'+label+'</span>').join('')+
+ (bounds?'<span style="color:#ae264c">Dashed bounds '+(bounds.lower??'−∞')+' … '+(bounds.upper??'∞')+' '+c.unit+'</span>':'');
+ $('readout').textContent='No readings in this window';
  let min=Infinity,max=-Infinity;for(let [v] of series){for(let k=start;k<end;k++){if(v[k]!=null){min=Math.min(min,v[k]);max=Math.max(max,v[k])}}}
- if(!isFinite(min)){ctx.fillStyle='#fff';ctx.fillText('No valid values in window',40,40);state=null;return}
+ if(!isFinite(min)){ctx.fillStyle='#203849';ctx.fillText('No valid values in window',40,40);state=null;return}
+ const limits=[bounds?.lower,bounds?.upper].filter(Number.isFinite);
+ min=Math.min(min,...limits);max=Math.max(max,...limits);
  const pad=Math.max((max-min)*.08,.0001);min-=pad;max+=pad;
  const L=65,R=width-20,T=20,B=height-45, x=k=>L+(k-start)/Math.max(1,end-start-1)*(R-L), y=v=>B-(v-min)/(max-min)*(B-T);
- ctx.clearRect(0,0,width,height);ctx.font='11px system-ui';ctx.fillStyle='#9cabbc';ctx.strokeStyle='#344350';
+ ctx.clearRect(0,0,width,height);ctx.font='11px system-ui';ctx.fillStyle='#435f74';ctx.strokeStyle='#dce6ec';
  for(let i=0;i<=5;i++){let yy=T+i*(B-T)/5;ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(R,yy);ctx.stroke();ctx.fillText(fmt(max-i*(max-min)/5),5,yy+4)}
- for(let i=0;i<=4;i++){let k=Math.round(start+i*(end-start-1)/4);ctx.fillText(data.timestamps[k].slice(5,16).replace('T',' '),Math.min(x(k),R-75),B+22)}
+ const ticks=width<520?2:4;
+ for(let i=0;i<=ticks;i++){let k=Math.round(start+i*(end-start-1)/ticks);ctx.fillText(data.timestamps[k].slice(5,16).replace('T',' '),Math.min(x(k)-33,R-65),B+22)}
  ctx.save();ctx.beginPath();ctx.rect(L,T,R-L,B-T);ctx.clip();
- for(let [v,color] of series){ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();let prev=false;for(let k=start;k<end;k++){if(v[k]==null){prev=false;continue}if(prev)ctx.lineTo(x(k),y(v[k]));else ctx.moveTo(x(k),y(v[k]));prev=true}ctx.stroke()}
- if($('flags').checked){for(const [f,col] of [[c.stat,'#ffae64'],[c.eng,'#ee729c']]){ctx.fillStyle=col;for(let k=start;k<end;k++){if(f[k]===1&&s[k]!=null){ctx.beginPath();ctx.arc(x(k),y(s[k]),3,0,2*Math.PI);ctx.fill()}}}}
- ctx.restore();state={start,end,L,R,s,c};document.body.dataset.rendered='true';
+ ctx.setLineDash([5,4]);ctx.strokeStyle='#be3159';
+ for(const value of limits){ctx.beginPath();ctx.moveTo(L,y(value));ctx.lineTo(R,y(value));ctx.stroke()}
+ ctx.setLineDash([]);
+ for(let [v,color] of [...series].reverse()){ctx.strokeStyle=color;ctx.lineWidth=v===s?1.4:1;ctx.beginPath();let prev=false;for(let k=start;k<end;k++){if(v[k]==null){prev=false;continue}if(prev)ctx.lineTo(x(k),y(v[k]));else ctx.moveTo(x(k),y(v[k]));prev=true}ctx.stroke()}
+ if($('flags').checked){for(const [f,col] of marks){ctx.fillStyle=col;for(let k=start;k<end;k++){if(f[k]===1&&s[k]!=null){ctx.beginPath();ctx.arc(x(k),y(s[k]),3,0,2*Math.PI);ctx.fill()}}}}
+ const k=Number.isInteger(cursor)?Math.min(end-1,Math.max(start,cursor)):end-1;
+ ctx.strokeStyle='#476076';ctx.beginPath();ctx.moveTo(x(k),T);ctx.lineTo(x(k),B);ctx.stroke();
+ $('readout').textContent=[data.timestamps[k].slice(0,16).replace('T',' ')+' UTC',...series.map(([v,_,label])=>label+' '+fmt(v[k])+' '+c.unit),...marks.filter(([v])=>v[k]===1).map(m=>m[2])].join('  |  ');
+ ctx.restore();state={start,end,L,R,s,c,k};document.body.dataset.rendered='true';
 }
 for(let id of ['sensor','window','mode','flags'])$(id).addEventListener('change',draw);
 $('reset').onclick=()=>{$('sensor').selectedIndex=0;$('window').selectedIndex=0;$('mode').selectedIndex=0;$('flags').checked=true;draw()};
-canvas.addEventListener('mousemove',e=>{if(!state)return;const {start,end,L,R,s,c}=state;let k=Math.max(start,Math.min(end-1,Math.round(start+(e.offsetX-L)/(R-L)*(end-start-1))));$('readout').textContent=data.timestamps[k].replace('T',' ').slice(0,19)+' UTC  |  '+fmt(s[k])+' '+c.unit+'  |  Ridge: '+fmt(c.ridge[k])+'  |  '+(c.stat[k]?'Statistical flag':'')+' '+(c.eng[k]?'Example bound flag':'')});
+function inspect(e){
+ if(!state)return;
+ const {start,end,L,R}=state;
+ draw(Math.round(start+(e.offsetX-L)/(R-L)*(end-start-1)))
+}
+canvas.addEventListener('mousemove',inspect);
+canvas.addEventListener('pointerdown',inspect);
+canvas.addEventListener('keydown',e=>{if(state&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();draw(state.k+(e.key==='ArrowLeft'?-1:1))}});
 window.addEventListener('resize',draw);draw();
 if(location.search.includes('selftest')){ $('sensor').value='strain_ue';$('window').value='0';$('mode').value='residual';$('flags').checked=false;draw();document.body.dataset.selftest=String(state?.c.display==='Strain'&&state.start===0&&document.body.dataset.rendered==='true'); }
 </script></body></html>

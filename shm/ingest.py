@@ -75,7 +75,11 @@ class FileAdapter:
         if self.path.suffix.lower() == ".csv":
             raw = pd.read_csv(self.path)
         elif self.path.suffix.lower() == ".xlsx":
-            raw = pd.read_excel(self.path)
+            # Reports exported by the CLI put summary tables before the time series.
+            with pd.ExcelFile(self.path) as book:
+                own_report = {"Data quality", "Forecast metrics", "Statistical flags", "Measurements"}
+                sheet = "Measurements" if own_report.issubset(book.sheet_names) else 0
+                raw = book.parse(sheet)
         else:
             raise ValueError("Expected CSV or XLSX")
         # Only canonical measurement fields cross the adapter boundary.

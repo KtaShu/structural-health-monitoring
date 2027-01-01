@@ -3,19 +3,19 @@ import argparse
 import json
 from pathlib import Path
 import pandas as pd
+from . import __version__
 from .registry import REGISTRY, units
 from .ingest import FileAdapter
 from .synthetic import generate,high_rate_waveform
 from .analysis import SENSORS,HORIZON,forecast,statistical_flags,engineering_flags,spectrum
-from .dashboard import create_dashboard
+from .dashboard import create_dashboard, create_tower
 
-def run(dataset,out:Path,bounds=None,synthetic=False):
-    out.mkdir(parents=True,exist_ok=True)
+def analyze(dataset,bounds=None,synthetic=False):
     df=dataset.frame.copy()
     if len(df)<1440:
         raise ValueError("Provide at least 24 hours of minute-grid data")
     split=int(len(df)*.8)
-    report={"version":"0.1.0","source":dataset.source,"synthetic":synthetic,
+    report={"version":__version__,"source":dataset.source,"synthetic":synthetic,
             "rows":len(df),"test_start":df.index[split].isoformat(),"horizon_minutes":HORIZON,
             "quality":dataset.quality,"forecast":{},"statistical":{},"example_bounds":{}}
     forecasts={}
@@ -26,7 +26,6 @@ def run(dataset,out:Path,bounds=None,synthetic=False):
         pred,metrics=forecast(df,name,split)
         forecasts[name]=pred
         report["forecast"][name]=metrics
-        pred.to_csv(out/f"{name}_forecast.csv")
         residual,flag,quality=statistical_flags(df,name,split)
         df[name+"_residual"]=residual;df[name+"_stat"]=flag
         report["statistical"][name]=quality
@@ -37,6 +36,14 @@ def run(dataset,out:Path,bounds=None,synthetic=False):
         if name in bounds:
             report["example_bounds"][name]={"configured":bounds[name],
                "flags":int(eng.fillna(False).sum()),"evaluated_rows":int(eng.notna().sum())}
+    return df,forecasts,report
+
+def run(dataset,out:Path,bounds=None,synthetic=False,*,tower_seed=None):
+
+    out.mkdir(parents=True,exist_ok=True)
+    df,forecasts,report=analyze(dataset,bounds,synthetic)
+    for name,pred in forecasts.items():
+        pred.to_csv(out/f"{name}_forecast.csv")
     df.to_csv(out/"monitoring.csv")
     if synthetic:
         t,y,fs=high_rate_waveform()
@@ -55,7 +62,14 @@ def run(dataset,out:Path,bounds=None,synthetic=False):
         pd.json_normalize([{"channel":n,**m} for n,m in report["statistical"].items()]).to_excel(writer,sheet_name="Statistical flags",index=False)
         pd.json_normalize([{"channel":n,**m} for n,m in report["example_bounds"].items()]).to_excel(writer,sheet_name="Example bounds",index=False)
         export.to_excel(writer,sheet_name="Measurements")
-    create_dashboard(df,forecasts,report,out/"dashboard.html")
+    tower = synthetic and tower_seed is not None
+    create_dashboard(df, forecasts, report, out / ("signals.html" if tower else "dashboard.html"))
+    if tower:
+        def levels():
+            yield df, forecasts, report
+            for level in range(1, 6):
+                yield analyze(generate(len(df) // 1440, tower_seed + level), bounds, True)
+        create_tower(levels(), out / "dashboard.html")
     return report
 
 def main():
@@ -69,7 +83,7 @@ def main():
     if a.input and not a.units: p.error("--input requires --units")
     try:
         ds=FileAdapter(a.input,json.loads(a.units.read_text(encoding="utf-8"))).read() if a.input else generate(a.days,a.seed)
-        report=run(ds,a.output,json.loads(a.bounds.read_text(encoding="utf-8")) if a.bounds else None,not bool(a.input))
+        report=run(ds,a.output,json.loads(a.bounds.read_text(encoding="utf-8")) if a.bounds else None,not bool(a.input), tower_seed=a.seed if not a.input else None)
     except ValueError as e:
         p.error(str(e))
     print(json.dumps(report,indent=2,ensure_ascii=False))
